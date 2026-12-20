@@ -655,3 +655,19 @@ footer #motion-toggle{border:0;border-bottom:1px solid #a9859c;background:none;p
 @media(max-width:640px){
  #contacto a[aria-label="Escribime por Gmail"] .contact-action{display:block;font-size:12px}
 }
+
+
+/* Service contact actions and WhatsApp contact card. */
+#filmmaker .film-action{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:15px}
+#filmmaker .film-action p{margin:0 auto;max-width:720px;text-align:center}
+#filmmaker .film-action .pill{align-self:center;max-width:100%}
+.service-contact-action{grid-column:1/-1;display:flex;justify-content:center;align-items:center;text-align:center;margin-top:22px}
+.graphic-contact-action{margin-top:22px;margin-bottom:4px}
+#contacto .whatsapp-brand{background:#25d366;color:#fff;border-color:#fff}
+#contacto .whatsapp-brand svg{display:block;width:65%;height:65%}
+#contacto #whatsapp-contact:hover .whatsapp-brand,#contacto #whatsapp-contact:focus-visible .whatsapp-brand{background:#138d4d}
+#contacto #whatsapp-contact .contact-action{display:block}
+@media(max-width:640px){
+ .service-contact-action .pill{width:100%;max-width:340px}
+ #filmmaker .film-action .pill{width:auto}
+}

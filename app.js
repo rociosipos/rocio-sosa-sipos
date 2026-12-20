@@ -39,11 +39,25 @@ const reels=[
 {id:'DekBV0ah-5T',title:'Lo que callamos los pitbulls',image:'portfolio-reel-2.jpg',likes:'2 mil',views:'93.998',spectators:'79.445',interactions:'2.339',activity:'20',comments:'9',sends:'200',reposts:'73',saves:'76',watch:'13 h 0 min 58 s',date:'16 de octubre',duration:'0:16',desc:'Contenido de identificación y empatía con la comunidad de amantes de los perros.'}
 ];
 const $=s=>document.querySelector(s);
-const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-let paused=motionPreference.matches;
-try{const choice=localStorage.getItem('rocio-motion-v1');if(choice==='on'||choice==='off')paused=choice==='off'}catch{}
-document.body.classList.toggle('motion-paused',paused);
-document.documentElement.classList.toggle('motion-enabled',!paused);
+// Animation is always enabled for this portfolio.
+const paused=false;
+document.body.classList.remove('motion-paused');
+document.documentElement.classList.add('motion-enabled');
+
+// Keep the selected service in the WhatsApp draft, without sending any message.
+(()=>{
+ const whatsapp=document.getElementById('whatsapp-contact');
+ if(!whatsapp)return;
+ const intro='Hola, vengo desde la página de tu portafolio. Quisiera saber más sobre ';
+ const update=service=>{
+   const message=intro+(service||'tus servicios')+'.';
+   whatsapp.href='https://wa.me/5491121629429?text='+encodeURIComponent(message);
+ };
+ document.querySelectorAll('a[data-contact-service]').forEach(link=>{
+   link.addEventListener('click',()=>update(link.dataset.contactService));
+ });
+})();
+
 
 const create=(tag,cls,txt)=>{const el=document.createElement(tag); if(cls)el.className=cls;if(txt)el.textContent=txt;return el};
 function external(el,url){el.href=url;el.target='_blank';el.rel='noopener noreferrer'}
@@ -208,26 +222,16 @@ function reelSync(n){active=n;$('#counter').textContent=(n+1)+' / '+reels.length
 function slide(n){const index=(n+reels.length)%reels.length;reelSync(index);reelTrack.scrollTo({left:reelTrack.children[index].offsetLeft,behavior:paused?'auto':'smooth'})}
 $('#prev').addEventListener('click',()=>slide(active-1));$('#next').addEventListener('click',()=>slide(active+1));reelTrack.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();slide(active+(e.key==='ArrowRight'?1:-1))}});let reelTimer;reelTrack.addEventListener('scroll',()=>{clearTimeout(reelTimer);reelTimer=setTimeout(()=>{let nearest=0;[...reelTrack.children].forEach((card,i)=>{if(Math.abs(card.offsetLeft-reelTrack.scrollLeft)<Math.abs(reelTrack.children[nearest].offsetLeft-reelTrack.scrollLeft))nearest=i});reelSync(nearest)},100)});
 let menu=$('.menu');menu.addEventListener('click',()=>{let expanded=$('#navlinks').classList.toggle('open');menu.setAttribute('aria-expanded',String(expanded))});$('#navlinks').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('#navlinks').classList.remove('open');menu.setAttribute('aria-expanded','false')}));
-const motionButtons=[$('#motion-toggle'),$('#intro-motion-toggle')].filter(Boolean);let scrollRaf=0;
-function motionState(){
- document.body.classList.toggle('motion-paused',paused);
- document.documentElement.classList.toggle('motion-enabled',!paused);
- motionButtons.forEach(btn=>{btn.setAttribute('aria-pressed',String(paused));btn.textContent=paused?'Activar animaciones':'Pausar animaciones'});
- if(paused)document.getAnimations?.().filter(a=>!('animationName' in a)&&a.playState==='running').forEach(a=>a.finish());
- updateScroll();
- document.dispatchEvent(new Event('rocio-motion-change'));
-}
-motionButtons.forEach(btn=>btn.addEventListener('click',()=>{paused=!paused;try{localStorage.setItem('rocio-motion-v1',paused?'off':'on')}catch{}motionState()}));
-motionPreference.addEventListener?.('change',()=>{let choice=null;try{choice=localStorage.getItem('rocio-motion-v1')}catch{}if(!choice){paused=motionPreference.matches;motionState()}});
+let scrollRaf=0;
 const palette=[['#inicio',[250,229,239]],['#presentacion',[250,229,239]],['#sobre-mi',[248,239,245]],['#experiencia',[239,218,231]],['#contenido',[247,223,234]],['#reels',[229,210,224]],['#portadas',[224,220,231]],['#formacion',[228,225,236]],['#recomendaciones',[247,235,241]],['#contacto',[235,203,222]]];
 function updateScroll(){scrollRaf=0;const height=document.documentElement.scrollHeight-innerHeight;const y=scrollY;document.documentElement.style.setProperty('--page-progress',height>0?Math.min(100,y/height*100)+'%':'0%');const pts=palette.map(([id,col])=>[document.querySelector(id).getBoundingClientRect().top+y,col]);const pos=y+innerHeight*.40;let left=pts[0],right=pts[pts.length-1];for(let i=0;i<pts.length-1;i++){if(pos>=pts[i][0]&&pos<pts[i+1][0]){left=pts[i];right=pts[i+1];break}if(pos>=pts[pts.length-1][0])left=right=pts[pts.length-1];}
 const mix=Math.max(0,Math.min(1,(pos-left[0])/(right[0]-left[0]||1)));const c=left[1].map((v,i)=>Math.round(v+(right[1][i]-v)*mix));document.body.style.setProperty('--scroll-bg','rgb('+c.join(',')+')');document.body.style.setProperty('--art-shift',paused?'0px':Math.min(y*.06,45)+'px');const intro=$('#inicio');if(intro){const progress=Math.min(1,Math.max(0,y/Math.max(1,intro.offsetHeight)));intro.style.setProperty('--intro-lift',paused?'0px':(-progress*37)+'px');intro.style.setProperty('--intro-opacity',paused?'1':String(1-progress*.35))}}
 function requestScroll(){if(!scrollRaf)scrollRaf=requestAnimationFrame(updateScroll)}
-addEventListener('scroll',requestScroll,{passive:true});addEventListener('resize',requestScroll,{passive:true});motionState();
+addEventListener('scroll',requestScroll,{passive:true});addEventListener('resize',requestScroll,{passive:true});updateScroll();
 const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){if(!paused&&e.target.animate)e.target.animate([{opacity:.35,transform:'translateY(24px) scale(.985)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:720,easing:'cubic-bezier(.2,.7,.2,1)'});reveal.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.section-head,.degree,.post,.quote,.featured-post,.course-card,.coder-feature,.covers-info,.contact-portrait,.service-case,.web-project,.graphic-project,.graphic-card').forEach(el=>reveal.observe(el));
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){document.querySelectorAll('.motion-card').forEach(card=>{card.addEventListener('pointermove',e=>{if(paused)return;const b=card.getBoundingClientRect();card.style.setProperty('--rx',((e.clientY-b.top)/b.height-.5)*-10+'deg');card.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*10+'deg')});card.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')})})}
 
-// One-time typing effect; manually enabling motion near the beginning also starts it.
+// One-time typing effect.
 (()=>{
  const first=$('#intro-first'),last=$('#intro-last');
  if(!first||!last)return;
